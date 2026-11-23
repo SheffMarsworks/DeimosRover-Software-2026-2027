@@ -13,10 +13,10 @@
       <lidar>
         <scan>
           <horizontal>
-            <samples>512</samples>
+            <samples>1024</samples>
             <resolution>1</resolution>
-            <min_angle>${-PI/2}</min_angle>
-            <max_angle> ${PI/2}</max_angle>
+            <min_angle>${-PI}</min_angle>
+            <max_angle> ${PI}</max_angle>
           </horizontal>
 
           <!-- Vertical channels = 3D -->
