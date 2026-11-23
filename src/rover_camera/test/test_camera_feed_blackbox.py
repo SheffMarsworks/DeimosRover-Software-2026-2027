@@ -180,6 +180,19 @@ def raw_camera_fps(width=640, height=480, fps=DEFAULT_FPS, seconds=5):
         cap.release()
 
 
+def camera_gives_frames(timeout=5.0):
+    """Check the camera delivers frames on its own; it can't while another program holds it."""
+    cap = cv2.VideoCapture(CAMERA_DEVICE, cv2.CAP_V4L2)
+    try:
+        end = time.monotonic() + timeout
+        while cap.isOpened() and time.monotonic() < end:
+            if cap.read()[0]:
+                return True
+        return False
+    finally:
+        cap.release()
+
+
 def make_test_video(path, seconds=30, fps=15, size=(320, 240)):
     """Write a video of a solid blue-green background with a moving white square."""
     writer = cv2.VideoWriter(path, cv2.VideoWriter_fourcc(*'MJPG'), fps, size)
@@ -203,7 +216,8 @@ def ros():
     node = rclpy.create_node('camera_feed_blackbox_test')
     yield node
     node.destroy_node()
-    rclpy.shutdown()
+    if rclpy.ok():  # Ctrl+C during a test has already shut rclpy down
+        rclpy.shutdown()
 
 
 @pytest.fixture(scope='module')
@@ -214,10 +228,18 @@ def fallback_image(tmp_path_factory):
 
 
 @pytest.fixture(scope='module')
-def live(ros, fallback_image):
-    """Run the node on the real camera once; several tests check the result."""
+def camera_free():
+    """Fail early and clearly if the camera is busy, instead of blaming the node."""
     if not os.path.exists(CAMERA_DEVICE):
         pytest.skip(f'{CAMERA_DEVICE} not found: attach the camera to WSL with usbipd')
+    if not camera_gives_frames():
+        pytest.fail(f'{CAMERA_DEVICE} gives no frames even without the node. Is another program '
+                    'using it (a running camera_feed, rqt_image_view)? Stop it and run again')
+
+
+@pytest.fixture(scope='module')
+def live(ros, fallback_image, camera_free):
+    """Run the node on the real camera once; several tests check the result."""
     feed = CameraFeed(source=CAMERA_DEVICE, fallback_image=fallback_image)
     with feed:
         startup = collect(ros, feed.topic, 20, until=last_is_live)
@@ -291,6 +313,7 @@ def test_live_rate_matches_fps(live):
     expected = min(DEFAULT_FPS, camera_hz)
     print(f'\nnode {hz:.1f} Hz, camera alone {camera_hz:.1f} fps, fps param {DEFAULT_FPS}',
           flush=True)
+    assert camera_hz > 0, 'camera gave no frames on its own, so there is nothing to compare'
     assert hz >= 0.8 * expected, f'node {hz:.1f} Hz is slower than the camera ({expected:.1f})'
     assert hz <= 1.3 * DEFAULT_FPS, f'node {hz:.1f} Hz is faster than fps={DEFAULT_FPS}'
 
@@ -351,7 +374,7 @@ def test_ctrl_c_exits_cleanly_and_releases_camera(live):
 
 
 @needs_camera
-def test_requested_resolution_and_fps(ros, fallback_image):
+def test_requested_resolution_and_fps(ros, fallback_image, camera_free):
     with CameraFeed(source=CAMERA_DEVICE, fallback_image=fallback_image,
                     width=320, height=240, fps=10) as feed:
         collect(ros, feed.topic, 20, until=last_is_live)
@@ -363,7 +386,7 @@ def test_requested_resolution_and_fps(ros, fallback_image):
 
 
 @needs_camera
-def test_unsupported_resolution_still_gives_live_feed(ros, fallback_image):
+def test_unsupported_resolution_still_gives_live_feed(ros, fallback_image, camera_free):
     """
     Request 500x500, which the C922 doesn't offer.
 
@@ -388,10 +411,12 @@ def test_unsupported_resolution_still_gives_live_feed(ros, fallback_image):
 
 
 @needs_camera
-def test_defaults_publish_camera_on_camera_image_raw(ros, fallback_image):
+def test_defaults_publish_camera_on_camera_image_raw(ros, fallback_image, camera_free):
     """With no device parameters the node uses /dev/video0 and the default topic."""
     if CAMERA_DEVICE != '/dev/video0':
         pytest.skip('device_index 0 is /dev/video0, but the camera is elsewhere')
+    assert not wait_for_publisher(ros, '/camera/image_raw', timeout=2), \
+        'something is already publishing /camera/image_raw: stop it first'
     with CameraFeed(default_topic=True, fallback_image=fallback_image) as feed:
         assert feed.topic == '/camera/image_raw'
         startup = collect(ros, feed.topic, 20, until=last_is_live)

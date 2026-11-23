@@ -42,6 +42,7 @@
    Plugging the camera in isn't enough. Attach it again every time you replug it or restart WSL, and check with `ls /dev/video*`.
 2. Be in the `video` group (once): `sudo usermod -aG video $USER`, then `wsl --shutdown`.
 3. Point the camera at something lit.
+4. Close anything else using the camera (a running `camera_feed`, `rqt_image_view`). Only one program can read it at a time.
 
 ## Run
 From the root of your workspace (the folder that contains `src/`):
