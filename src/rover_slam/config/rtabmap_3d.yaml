@@ -45,7 +45,7 @@ rtabmap:
     Grid/NoiseFilteringMinNeighbors: "2"
 
     GridGlobal/FullUpdate: "true"
-    GridGlobal/MinSize: "1.0"
+    GridGlobal/MinSize: "40.0"
     GridGlobal/OccupancyThr: "0.55"
 
     Cloud/Assemble: "true"

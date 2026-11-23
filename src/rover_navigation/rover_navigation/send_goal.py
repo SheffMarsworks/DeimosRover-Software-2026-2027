@@ -17,6 +17,7 @@ from rclpy.node import Node
 
 from geometry_msgs.msg import PoseStamped
 from nav2_msgs.action import NavigateToPose
+from action_msgs.msg import GoalStatus
 
 
 def yaw_to_quaternion(yaw):
@@ -61,8 +62,27 @@ class GoalSender(Node):
 
         self.get_logger().info("Goal accepted. Navigating...")
         result_future = handle.get_result_async()
-        rclpy.spin_until_future_complete(self, result_future)
-        self.get_logger().info("Navigation finished.")
+        try:
+            rclpy.spin_until_future_complete(self, result_future)
+        except KeyboardInterrupt:
+            self.get_logger().warn("Interrupt caught! Cancelling goal on Nav2...")
+            cancel_future = handle.cancel_goal_async()
+            rclpy.spin_until_future_complete(self, cancel_future)
+            self.get_logger().info("Navigation canceled cleanly. Rover stopped.")
+            return False
+
+        status = result_future.result().status
+
+        if status == GoalStatus.STATUS_SUCCEEDED:
+            self.get_logger().info("Navigation succeeded!")
+            return True
+        elif status == GoalStatus.STATUS_ABORTED:
+            self.get_logger().error("Navigation ABORTED by Nav2 (planner/recovery failed).")
+            return False
+        elif status == GoalStatus.STATUS_CANCELED:
+            self.get_logger().warn("Navigation was canceled.")
+            return False
+
         return True
 
     def _on_feedback(self, feedback):
