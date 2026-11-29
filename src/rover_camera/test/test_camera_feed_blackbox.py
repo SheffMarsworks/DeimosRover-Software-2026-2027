@@ -44,10 +44,13 @@ PLACEHOLDER_HZ = DEFAULT_FPS / (DEFAULT_FPS // 2)
 # placeholder frame can be told apart from a live one.
 PLACEHOLDER_BGR = (255, 0, 255)
 
-needs_camera = pytest.mark.skipif(
-    not os.path.exists(CAMERA_DEVICE),
-    reason=f'{CAMERA_DEVICE} not found: attach the camera to WSL with usbipd (see README)',
-)
+def needs_camera(test):
+    """Mark a test as manual (needs the real camera) and skip it when the camera is missing."""
+    test = pytest.mark.skipif(
+        not os.path.exists(CAMERA_DEVICE),
+        reason=f'{CAMERA_DEVICE} not found: attach the camera to WSL with usbipd (see README)',
+    )(test)
+    return pytest.mark.manual(test)
 
 
 # ---------------------------------------------------------------------------------------------
