@@ -1,0 +1,20 @@
+services:
+  rover:
+    build: .
+    platform: linux/arm64
+    init: true
+    shm_size: 1gb
+    ports:
+      - "127.0.0.1:6080:6080"
+    volumes:
+      - .:/workspace/rover
+      - rover-build:/workspace/rover/build
+      - rover-install:/workspace/rover/install
+      - rover-log:/workspace/rover/log
+      - rover-fuel:/root/.ignition
+
+volumes:
+  rover-build:
+  rover-install:
+  rover-log:
+  rover-fuel:

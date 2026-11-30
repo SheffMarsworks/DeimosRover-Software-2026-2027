@@ -1,0 +1,10 @@
+lidar_feed:
+  ros__parameters:
+    input_points_topic: /livox/lidar
+    input_imu_topic: /livox/imu
+    points_topic: /lidar/points
+    imu_topic: /lidar/imu
+    frame_id: lidar_link
+    relay_imu: true
+    timeout_s: 2.0
+    reliable: false
