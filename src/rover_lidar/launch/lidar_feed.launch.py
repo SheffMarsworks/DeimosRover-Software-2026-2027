@@ -69,8 +69,9 @@ def generate_launch_description():
             'driver', default_value='true',
             description='Start livox_ros_driver2. Set false to relay an existing /livox/lidar.'),
         DeclareLaunchArgument(
-            'lidar_ip', default_value='192.168.1.12',
-            description='Mid-360 IP: 192.168.1.1XX, XX = last two digits of the serial number.'),
+            'lidar_ip', default_value='192.168.1.105',
+            description='Mid-360 IP: 192.168.1.1XX, XX = last two digits of the serial number '
+                        '(the GP sensor is .105).'),
         DeclareLaunchArgument(
             'host_ip', default_value='192.168.1.50',
             description="This laptop's static IP on the LiDAR's Ethernet interface."),

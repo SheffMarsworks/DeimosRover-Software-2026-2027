@@ -77,6 +77,7 @@ class LidarFeed(Node):
                 f'LiDAR connected: {msg.width * msg.height} points per cloud, '
                 f"fields {[f.name for f in msg.fields]}.")
 
+
     def imu_callback(self, msg):
         msg.header.frame_id = self.frame_id
         self.imu_pub.publish(msg)

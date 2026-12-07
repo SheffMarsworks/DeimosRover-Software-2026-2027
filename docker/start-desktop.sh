@@ -29,6 +29,6 @@ fi
 
 dbus-run-session -- startxfce4 &
 desktop_pid=$!
-websockify --web=/usr/share/novnc 6080 localhost:5901 &
+websockify --web=/usr/share/novnc "${NOVNC_LISTEN:-6080}" localhost:5901 &
 web_pid=$!
 wait -n "$vnc_pid" "$desktop_pid" "$web_pid"
