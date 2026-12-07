@@ -9,6 +9,7 @@ from launch.substitutions import LaunchConfiguration
 def launch_setup(context, *args, **kwargs):
     mode = LaunchConfiguration("mode").perform(context)
     teleop = LaunchConfiguration("teleop").perform(context)
+    joy_source = LaunchConfiguration("joy_source").perform(context)
     world = LaunchConfiguration("world").perform(context)
     name = LaunchConfiguration("name").perform(context)
     x = LaunchConfiguration("x").perform(context)
@@ -101,7 +102,8 @@ def launch_setup(context, *args, **kwargs):
                             "launch",
                             teleop_file,
                         )
-                    )
+                    ),
+                    launch_arguments={"joy_source":joy_source}.items(),
                 )
             )
 
@@ -115,6 +117,12 @@ def generate_launch_description():
                 "teleop",
                 default_value="keyboard",
                 description="Teleop type: keyboard, joystick",
+            ),
+            DeclareLaunchArgument(
+                "joy_source",
+                default_value="gamepad_bridge",
+                description="With teleop:=joystick, where /joy comes from: "
+                            "gamepad_bridge (WSL) | joy_node (native Linux)",
             ),
             DeclareLaunchArgument(
                 "mode",
