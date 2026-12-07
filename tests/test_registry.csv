@@ -1,0 +1,3 @@
+package,test_file,nodes_tested,manual_needs,manual_env,description
+rover_camera,src/rover_camera/test/test_camera_feed_blackbox.py,camera_feed,"USB camera attached to WSL with usbipd; a person to unplug and replug it",CAMERA_HOTPLUG=1,Black-box tests for the camera_feed node
+rover_gamepad,src/rover_gamepad/test/test_gamepad_bridge.py,gamepad_bridge,"Gamepad on Windows (switch on X) with windows_gamepad_sender.py running; a person to press buttons",GAMEPAD=1,Black-box tests for the gamepad_bridge node
