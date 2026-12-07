@@ -1,0 +1,388 @@
+<?xml version="1.0" ?>
+<robot name="arc" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+<xacro:include filename="$(find arc_description)/urdf/materials.xacro" />
+<xacro:include filename="$(find arc_description)/urdf/arc.trans" />
+<link name="base_link">
+  <inertial>
+    <origin xyz="0.23162338343492053 0.3139195803437037 0.12335378134842614" rpy="0 0 0"/>
+    <mass value="25.33200424258018"/>
+    <inertia ixx="1.504725" iyy="0.863305" izz="2.052371" ixy="-0.003798" iyz="-0.027811" ixz="0.000646"/>
+  </inertial>
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="steel_satin"/>
+  </visual>
+  <collision>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Second_Assembly_1">
+  <inertial>
+    <origin xyz="0.06777422565045127 6.942545593968674e-09 1.0028489150215592e-10" rpy="0 0 0"/>
+    <mass value="1.9588364085446193"/>
+    <inertia ixx="0.084881" iyy="0.00179" izz="0.085285" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.4481 -0.37785 -0.0781" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/Second_Assembly_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="aluminum_satin"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.4481 -0.37785 -0.0781" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/Second_Assembly_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Second_Assembly__1__1">
+  <inertial>
+    <origin xyz="-0.06777422565045131 6.94254315147802e-09 -1.002845029240973e-10" rpy="0 0 0"/>
+    <mass value="1.9588364085446193"/>
+    <inertia ixx="0.084881" iyy="0.00179" izz="0.085285" ixy="-0.0" iyz="-0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.0181 -0.37785 -0.0781" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/Second_Assembly__1__1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="aluminum_satin"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.0181 -0.37785 -0.0781" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/Second_Assembly__1__1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Differential_Assembly_v2_1">
+  <inertial>
+    <origin xyz="-1.8741724667925563e-05 0.021248056136952465 -0.008552401201745524" rpy="0 0 0"/>
+    <mass value="0.8684031275339865"/>
+    <inertia ixx="0.000674" iyy="0.021296" izz="0.020683" ixy="-0.0" iyz="-2e-06" ixz="4.4e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.2331 0.067 -0.1431" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/Differential_Assembly_v2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="abs_white"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.2331 0.067 -0.1431" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/Differential_Assembly_v2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="wheel_b1_1">
+  <inertial>
+    <origin xyz="0.009104667038143499 4.5751905360102985e-07 -5.509383793900202e-07" rpy="0 0 0"/>
+    <mass value="13.596324983586058"/>
+    <inertia ixx="0.115304" iyy="0.072823" izz="0.072887" ixy="-0.0" iyz="-2.1e-05" ixz="-1e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.532458 0.093298 0.105" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/wheel_b1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="plate"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.532458 0.093298 0.105" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/wheel_b1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="module_b1_1">
+  <inertial>
+    <origin xyz="0.5649467698272848 0.3212401308035635 -0.05948434482025064" rpy="0 0 0"/>
+    <mass value="18.841974561990174"/>
+    <inertia ixx="1.228804" iyy="0.347991" izz="1.335864" ixy="-0.252783" iyz="-0.196702" ixz="-0.120478"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.02 0.445 -0.03" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/module_b1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="steel_satin"/>
+  </visual>
+  <collision>
+    <origin xyz="0.02 0.445 -0.03" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/module_b1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="wheel_b2_1">
+  <inertial>
+    <origin xyz="-0.009104618866336664 -1.3293671170810928e-07 -5.509383791818534e-07" rpy="0 0 0"/>
+    <mass value="13.596324983586058"/>
+    <inertia ixx="0.115304" iyy="0.072823" izz="0.072887" ixy="-0.0" iyz="2.1e-05" ixz="1e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.064 0.0925 0.105" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/wheel_b2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="plate"/>
+  </visual>
+  <collision>
+    <origin xyz="0.064 0.0925 0.105" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/wheel_b2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="module_b2_1">
+  <inertial>
+    <origin xyz="0.010810593207192092 0.4802424450220636 0.0018611436489809653" rpy="0 0 0"/>
+    <mass value="18.841974561990174"/>
+    <inertia ixx="0.847574" iyy="0.205512" izz="0.810531" ixy="-0.015532" iyz="0.094633" ixz="0.013117"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.02 0.445 0.03" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/module_b2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="steel_satin"/>
+  </visual>
+  <collision>
+    <origin xyz="0.02 0.445 0.03" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/module_b2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="wheel_f2_1">
+  <inertial>
+    <origin xyz="-0.009104883961752158 -3.457993080768773e-07 -5.509383791540978e-07" rpy="0 0 0"/>
+    <mass value="13.596324983586058"/>
+    <inertia ixx="0.115304" iyy="0.072823" izz="0.072887" ixy="-0.0" iyz="2.1e-05" ixz="1e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.06419 -0.846858 0.11" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/wheel_f2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="plate"/>
+  </visual>
+  <collision>
+    <origin xyz="0.06419 -0.846858 0.11" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/wheel_f2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="module_f2_1">
+  <inertial>
+    <origin xyz="0.010720080462540403 -0.05236471416094074 -0.0006507915567955762" rpy="0 0 0"/>
+    <mass value="18.841974561990174"/>
+    <inertia ixx="6.068487" iyy="0.210722" izz="6.026047" ixy="-0.249968" iyz="0.62812" ixz="0.01398"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.02 -0.545 0.03" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/module_f2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="steel_satin"/>
+  </visual>
+  <collision>
+    <origin xyz="0.02 -0.545 0.03" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/module_f2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="wheel_f1_1">
+  <inertial>
+    <origin xyz="0.009104618866334957 1.3293673306602471e-07 -5.509383791818534e-07" rpy="0 0 0"/>
+    <mass value="13.596324983586058"/>
+    <inertia ixx="0.115304" iyy="0.072823" izz="0.072887" ixy="-0.0" iyz="-2.1e-05" ixz="-1e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.534 -0.8525 0.105" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/wheel_f1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="plate"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.534 -0.8525 0.105" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/wheel_f1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="module_f1_1">
+  <inertial>
+    <origin xyz="0.28322777048671977 -0.21089391398343799 -0.05813885635101904" rpy="0 0 0"/>
+    <mass value="18.841974561990174"/>
+    <inertia ixx="2.715394" iyy="0.825478" izz="3.298317" ixy="-1.092498" iyz="0.317505" ixz="0.179468"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.02 -0.545 -0.03" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/module_f1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="steel_satin"/>
+  </visual>
+  <collision>
+    <origin xyz="0.02 -0.545 -0.03" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/module_f1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Sample_Assem_1">
+  <inertial>
+    <origin xyz="-0.46083893708810264 0.3001569275431767 0.41899750633108845" rpy="0 0 0"/>
+    <mass value="36.43407269268136"/>
+    <inertia ixx="2.569204" iyy="4.289653" izz="4.003709" ixy="1.406158" iyz="-1.130354" ixz="1.411933"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.4662 -0.5 -0.0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/Sample_Assem_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="opaque203203203"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.4662 -0.5 -0.0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/Sample_Assem_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="ERC_Assembly_1">
+  <inertial>
+    <origin xyz="-0.06658074492687288 0.01638370715905272 0.3791766638977625" rpy="0 0 0"/>
+    <mass value="4.124809163630497"/>
+    <inertia ixx="0.16611" iyy="0.225266" izz="0.127665" ixy="-0.036639" iyz="-0.020118" ixz="-0.024375"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.3306 0.002 -0.1081" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/ERC_Assembly_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="carbon_fiber_plain"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.3306 0.002 -0.1081" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://arc_description/meshes/ERC_Assembly_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<joint name="Revolute 1" type="revolute">
+  <origin xyz="0.4481 0.37785 0.0781" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Second_Assembly_1"/>
+  <axis xyz="-1.0 0.0 0.0"/>
+  <limit upper="0.261799" lower="-0.261799" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Revolute 2" type="revolute">
+  <origin xyz="0.0181 0.37785 0.0781" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Second_Assembly__1__1"/>
+  <axis xyz="1.0 0.0 0.0"/>
+  <limit upper="0.261799" lower="-0.261799" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Revolute 4" type="revolute">
+  <origin xyz="0.2331 -0.067 0.1431" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Differential_Assembly_v2_1"/>
+  <axis xyz="0.0 -1.0 0.0"/>
+  <limit upper="0.261799" lower="-0.261799" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Revolute 6" type="continuous">
+  <origin xyz="0.552458 0.351702 -0.135" rpy="0 0 0"/>
+  <parent link="module_b1_1"/>
+  <child link="wheel_b1_1"/>
+  <axis xyz="1.0 -0.0 0.0"/>
+</joint>
+
+<joint name="Rigid 7" type="fixed">
+  <origin xyz="-0.4681 -0.82285 -0.0481" rpy="0 0 0"/>
+  <parent link="Second_Assembly_1"/>
+  <child link="module_b1_1"/>
+</joint>
+
+<joint name="Revolute 8" type="continuous">
+  <origin xyz="-0.044 0.3525 -0.075" rpy="0 0 0"/>
+  <parent link="module_b2_1"/>
+  <child link="wheel_b2_1"/>
+  <axis xyz="-1.0 0.0 -0.0"/>
+</joint>
+
+<joint name="Rigid 9" type="fixed">
+  <origin xyz="-0.0381 -0.82285 -0.1081" rpy="0 0 0"/>
+  <parent link="Second_Assembly__1__1"/>
+  <child link="module_b2_1"/>
+</joint>
+
+<joint name="Revolute 10" type="continuous">
+  <origin xyz="-0.04419 0.301858 -0.08" rpy="0 0 0"/>
+  <parent link="module_f2_1"/>
+  <child link="wheel_f2_1"/>
+  <axis xyz="-1.0 0.0 -0.0"/>
+</joint>
+
+<joint name="Rigid 11" type="fixed">
+  <origin xyz="-0.0381 0.16715 -0.1081" rpy="0 0 0"/>
+  <parent link="Second_Assembly__1__1"/>
+  <child link="module_f2_1"/>
+</joint>
+
+<joint name="Revolute 12" type="continuous">
+  <origin xyz="0.554 0.3075 -0.135" rpy="0 0 0"/>
+  <parent link="module_f1_1"/>
+  <child link="wheel_f1_1"/>
+  <axis xyz="1.0 0.0 -0.0"/>
+</joint>
+
+<joint name="Rigid 13" type="fixed">
+  <origin xyz="-0.4681 0.16715 -0.0481" rpy="0 0 0"/>
+  <parent link="Second_Assembly_1"/>
+  <child link="module_f1_1"/>
+</joint>
+
+<joint name="Rigid 14" type="fixed">
+  <origin xyz="0.4662 0.5 0.0" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Sample_Assem_1"/>
+</joint>
+
+<joint name="Rigid 15" type="fixed">
+  <origin xyz="0.3306 -0.002 0.1081" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="ERC_Assembly_1"/>
+</joint>
+
+</robot>
