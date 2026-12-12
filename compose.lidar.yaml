@@ -1,0 +1,19 @@
+# Real Livox Mid-360 feed. Use only on a LINUX Docker host that is plugged into the
+# LiDAR cable (Ubuntu PC, or a UTM VM bridged to the USB LAN adapter):
+#
+#   docker compose -f compose.yaml -f compose.lidar.yaml up --build -d
+#
+# Host networking puts the container directly on the host's network, so the driver can
+# bind 192.168.1.50 and receive the sensor's UDP stream. It does NOT work with Docker
+# Desktop (macOS, Windows, or Docker Desktop for Linux), which runs containers in a VM.
+services:
+  rover:
+    network_mode: host
+    # Port publishing doesn't apply with host networking.
+    ports: !reset []
+    # Build for whatever the host is (arm64 UTM VM or amd64 PC) instead of forcing arm64.
+    platform: !reset null
+    environment:
+      # The desktop has no password: keep noVNC on the host's loopback only, so it isn't
+      # reachable from the GP network. Open http://localhost:6080/vnc.html on the host.
+      NOVNC_LISTEN: "127.0.0.1:6080"

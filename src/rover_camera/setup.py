@@ -29,7 +29,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'camera_feed = rover_camera.camera_feed:main'
+            'camera_feed = rover_camera.camera_feed:main',
+            'image_saver = rover_camera.image_saver:main',
         ],
     },
 )

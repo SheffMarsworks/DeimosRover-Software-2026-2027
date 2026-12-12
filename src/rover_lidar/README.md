@@ -25,7 +25,7 @@ LiDAR connects and warns if no data arrives for `timeout_s` seconds.
 - The cable has a screw-on M12 connector. **Do not twist or rotate the cable while it's plugged
   into the sensor.** Turn only the knurled locking ring. Unplug it the same way.
 - Connect the cable to the sensor first, then the Ethernet to the laptop, then power last.
-  The Mid-360 needs 9–27 V DC, so check the supply before switching it on.
+  The Lidar's recommended working Voltage is 12V. Requires 2A for booting up the system, draws around 500 mA normally. 
 - Don't touch the dome window. Put the sensor down on its base, never on the dome.
 
 ## One-time setup (Ubuntu 22.04 + Humble)
@@ -58,8 +58,68 @@ nmcli con up livox
 ping 192.168.1.1XX
 ```
 
-Use native Ubuntu. On WSL2, turn on mirrored networking. Docker Desktop on macOS can't
-receive the sensor's UDP stream.
+Use native Ubuntu, a Linux Docker host (see below), or WSL2 with mirrored networking.
+Docker Desktop on macOS can't receive the sensor's UDP stream.
+
+## Running in Docker + VNC
+
+The Docker image already contains Livox-SDK2 and `livox_ros_driver2`, so the one-time
+setup above isn't needed. The container has to sit directly on the LiDAR network,
+though, which only works on a **Linux** Docker host (Docker Engine, not Docker Desktop):
+
+| Host | Real LiDAR feed? |
+|---|---|
+| Docker Desktop on macOS / Windows | ✘ The container runs in a hidden VM, so the sensor's UDP data never reaches it |
+| Ubuntu PC with Docker Engine, on the LiDAR cable | ✔ |
+| Mac → UTM Ubuntu VM bridged to the USB LAN adapter → Docker Engine | ✔ |
+
+On that Linux host:
+
+```bash
+# Give the Ethernet port facing the LiDAR a static IP (one time; Ubuntu Desktop.
+# On Ubuntu Server, use netplan as in the UTM steps below)
+nmcli con add type ethernet ifname <eth-iface> con-name livox ipv4.method manual ipv4.addresses 192.168.1.50/24
+nmcli con up livox && ping -c 3 192.168.1.105
+
+# Start the container on the host network, then build the workspace
+docker compose -f compose.yaml -f compose.lidar.yaml up --build -d
+docker compose exec rover rover-build
+```
+
+Open http://localhost:6080/vnc.html **on the Linux host** and click Connect. With host
+networking, noVNC listens on the host's loopback only, because the desktop has no password.
+In a VM, use the VM's own browser, or tunnel the port from the Mac with
+`ssh -L 6080:localhost:6080 <user>@<vm-ip>`. In a desktop terminal:
+
+```bash
+ros2 launch rover_lidar lidar_feed.launch.py
+ros2 topic hz /lidar/points
+```
+
+### Mac: UTM bridged VM (one time)
+
+1. Install [UTM](https://mac.getutm.app/) and create an **Ubuntu 22.04 Server ARM64** VM
+   (Virtualize → Linux). Give it 4+ CPU cores, 8 GB RAM and 40 GB of disk.
+2. VM settings → Network: keep the first adapter as **Shared Network** (internet, and
+   lets the Mac reach the VM). Add a second adapter: **Bridged (Advanced)** on **en7**
+   (the USB 10/100 LAN adapter; check with `networksetup -listallhardwareports`).
+3. Install Ubuntu with OpenSSH enabled. On the Mac, set the USB LAN adapter's IPv4 to
+   **Off**, so the VM (not macOS) owns `192.168.1.50`.
+4. In the VM, give the bridged adapter (the one without an IP in `ip -br a`) the static IP
+   with `/etc/netplan/60-livox.yaml`, then `sudo netplan apply`:
+   ```yaml
+   network:
+     version: 2
+     ethernets:
+       enp0s2:            # your bridged interface name
+         dhcp4: false
+         addresses: [192.168.1.50/24]
+   ```
+5. Install Docker Engine (`curl -fsSL https://get.docker.com | sudo sh`, then
+   `sudo usermod -aG docker $USER` and log in again), copy the repo in, and follow the
+   steps above.
+6. From the Mac, reach the VNC page through SSH:
+   `ssh -L 6081:localhost:6080 <user>@<vm-shared-ip>`, then open http://localhost:6081/vnc.html.
 
 ## Build and run
 
@@ -68,7 +128,8 @@ colcon build --symlink-install --packages-select rover_lidar
 . install/setup.bash
 
 # Driver + relay
-ros2 launch rover_lidar lidar_feed.launch.py lidar_ip:=192.168.1.1XX host_ip:=192.168.1.50
+ros2 launch rover_lidar lidar_feed.launch.py   # defaults: lidar_ip:=192.168.1.105 host_ip:=192.168.1.50
+# Another sensor: lidar_ip:=192.168.1.1XX
 
 # Relay only (driver started some other way)
 ros2 launch rover_lidar lidar_feed.launch.py driver:=false
