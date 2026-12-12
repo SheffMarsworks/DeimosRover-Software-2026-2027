@@ -103,6 +103,14 @@ def generate_launch_description():
         ],
     )
 
+    navigation_manager = Node(
+        package="rover_navigation",
+        executable="navigation_manager",
+        name="navigation_manager",
+        output="screen",
+        parameters=[{"use_sim_time": use_sim_time}],
+    )
+
     return LaunchDescription(
         declare_args
         + [
@@ -113,5 +121,6 @@ def generate_launch_description():
             waypoint_follower,
             lifecycle_manager,
             twist_stamper,
+            navigation_manager,
         ]
     )

@@ -28,7 +28,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'send_goal = rover_navigation.send_goal:main',
+            'navigation_manager = rover_navigation.navigation_manager:main',
         ],
+
     },
 )
