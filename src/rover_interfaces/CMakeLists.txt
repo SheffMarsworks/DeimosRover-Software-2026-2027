@@ -8,6 +8,8 @@ find_package(std_msgs REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/RoverState.msg"
   "srv/SetRoverState.srv"
+  "srv/SendGoal.srv"
+  "srv/CancelGoal.srv"
   DEPENDENCIES std_msgs
 )
 
