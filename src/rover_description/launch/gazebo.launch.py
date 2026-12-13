@@ -16,6 +16,7 @@ def launch_setup(launch_context, *args, **kwargs):
     y = LaunchConfiguration("y").perform(launch_context)
     z = LaunchConfiguration("z").perform(launch_context)
     Y = LaunchConfiguration("Y").perform(launch_context)
+    model = LaunchConfiguration("model").perform(launch_context)
 
     # Map world name to world file
     world_dict = {
@@ -33,10 +34,20 @@ def launch_setup(launch_context, *args, **kwargs):
             f"Invalid world='{world_name}'. Valid: {list(world_dict.keys())}"
         )
 
+    # Map model name to xacro file
+    model_dict = {
+        "rover": "rover.urdf.xacro",
+        "lunabotics": "lunabotics.urdf.xacro",
+    }
+    if model not in model_dict:
+        raise RuntimeError(
+            f"Invalid model='{model}'. Valid: {list(model_dict.keys())}"
+        )
+
     # Paths
     desc_pkg_path = FindPackageShare("rover_description").perform(launch_context)
     world_path = os.path.join(desc_pkg_path, "worlds", world_dict[world_name])
-    xacro_path = os.path.join(desc_pkg_path, "urdf", "rover.urdf.xacro")
+    xacro_path = os.path.join(desc_pkg_path, "urdf", model_dict[model])
 
     # Xacro to URDF
     robot_description = ParameterValue(
@@ -134,6 +145,11 @@ def generate_launch_description():
                 name="world",
                 default_value="empty",
                 description="World shortcut: empty | mars | warehouse | warehouse2 | industrial | cave",
+            ),
+            DeclareLaunchArgument(
+                name="model",
+                default_value="rover",
+                description="Robot model: rover | lunabotics",
             ),
             DeclareLaunchArgument(
                 name="name",

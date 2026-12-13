@@ -1,0 +1,135 @@
+<?xml version="1.0"?>
+<!--
+  Lunabotics rover model for RViz and Gazebo.
+
+  Separate from rover.urdf.xacro (the Deimos chassis model), which is unchanged.
+
+  Meshes come from the "Lunabiotics CAD" Fusion design:
+    meshes/lunabotics/body.stl   chassis, suspension, motors, excavator, conveyor, hopper
+    meshes/lunabotics/wheel.stl  one wheel's spinning parts, reused for all four wheels
+  Both are in millimetres, in Fusion's axes (X right, Y forward, Z up).
+  ROS uses X forward, Y left, Z up, so every mesh is turned -90 degrees about Z
+  (turned +90 degrees for the left wheels, which face the other way).
+
+  base_link sits at axle height, centred between the four wheels.
+  Wheel centres, measured in Fusion (mm): left X -64.65, right X 530.85,
+  front Y 856.96, back Y -101.26, axle Z -100.23.
+
+  Only the wheels move. The excavator and hopper are fixed to the body.
+  Masses and the body collision box are estimates, not values from the CAD.
+-->
+<robot name="Lunabotics" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="PI" value="3.141592653589793" />
+
+  <!-- Wheel geometry from wheel.stl -->
+  <xacro:property name="wheel_radius" value="0.1235" />
+  <xacro:property name="wheel_width" value="0.145" />
+  <xacro:property name="wheel_mass" value="2.0" />  <!-- estimate -->
+  <xacro:property name="wheel_x" value="0.479113" />  <!-- front/back distance from centre -->
+  <xacro:property name="wheel_y" value="0.29775" />  <!-- left/right distance from centre -->
+
+  <!-- Body collision box: a simple block clear of the wheels and the ground (estimate) -->
+  <xacro:property name="body_mass" value="40.0" />  <!-- estimate -->
+  <xacro:property name="body_box_x" value="0.68" />
+  <xacro:property name="body_box_y" value="0.44" />
+  <xacro:property name="body_box_z" value="0.31" />
+  <xacro:property name="body_box_z_centre" value="0.095" />
+
+  <xacro:include filename="$(find rover_description)/urdf/rover.material.xacro" />
+  <xacro:include filename="$(find rover_description)/urdf/rover.control.xacro" />
+
+  <link name="base_footprint" />
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint" />
+    <child link="base_link" />
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0" />
+  </joint>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 ${body_box_z_centre}" rpy="0 0 0" />
+      <mass value="${body_mass}" />
+      <inertia
+        ixx="${body_mass / 12 * (body_box_y**2 + body_box_z**2)}"
+        iyy="${body_mass / 12 * (body_box_x**2 + body_box_z**2)}"
+        izz="${body_mass / 12 * (body_box_x**2 + body_box_y**2)}"
+        ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.37785 0.2331 0.10023" rpy="0 0 ${-PI / 2}" />
+      <geometry>
+        <mesh filename="package://rover_description/meshes/lunabotics/body.stl"
+          scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="silver" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${body_box_z_centre}" rpy="0 0 0" />
+      <geometry>
+        <box size="${body_box_x} ${body_box_y} ${body_box_z}" />
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- side: 1 = left, -1 = right. front: 1 = front, -1 = back -->
+  <xacro:macro name="wheel" params="name front side">
+    <link name="${name}">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <mass value="${wheel_mass}" />
+        <inertia
+          ixx="${wheel_mass * (3 * wheel_radius**2 + wheel_width**2) / 12}"
+          iyy="${wheel_mass * wheel_radius**2 / 2}"
+          izz="${wheel_mass * (3 * wheel_radius**2 + wheel_width**2) / 12}"
+          ixy="0" ixz="0" iyz="0" />
+      </inertial>
+      <visual>
+        <!-- The tyre's middle is 67.5 mm from the mesh origin, along the axle -->
+        <origin xyz="0 ${-side * 0.0675} 0" rpy="0 0 ${side * PI / 2}" />
+        <geometry>
+          <mesh filename="package://rover_description/meshes/lunabotics/wheel.stl"
+            scale="0.001 0.001 0.001" />
+        </geometry>
+        <material name="black" />
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${PI / 2} 0 0" />
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${name}_joint" type="continuous">
+      <parent link="base_link" />
+      <child link="${name}" />
+      <origin xyz="${front * wheel_x} ${side * wheel_y} 0" rpy="0 0 0" />
+      <axis xyz="0 1 0" />
+    </joint>
+
+    <gazebo reference="${name}">
+      <mu1>0.2</mu1>
+      <mu2>0.2</mu2>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:wheel name="wheel_front_left" front="1" side="1" />
+  <xacro:wheel name="wheel_back_left" front="-1" side="1" />
+  <xacro:wheel name="wheel_front_right" front="1" side="-1" />
+  <xacro:wheel name="wheel_back_right" front="-1" side="-1" />
+
+  <gazebo reference="base_link">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+  </gazebo>
+
+  <!-- ros2_control plugin, same controller setup as the Deimos model -->
+  <gazebo>
+    <plugin filename="ign_ros2_control-system"
+      name="ign_ros2_control::IgnitionROS2ControlPlugin">
+      <parameters>$(find rover_controller)/config/controller.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+</robot>

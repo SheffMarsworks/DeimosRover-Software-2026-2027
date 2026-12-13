@@ -8,13 +8,13 @@ from launch_ros.parameter_descriptions import ParameterValue
 
 def generate_launch_description():
     use_gui = LaunchConfiguration("gui")
+    model = LaunchConfiguration("model")
 
     pkg_share = FindPackageShare("rover_description")
-    xacro_file = PathJoinSubstitution([pkg_share, "urdf", "rover.urdf.xacro"])
     rviz_config = PathJoinSubstitution([pkg_share, "rviz", "display.rviz"])
 
     robot_description = ParameterValue(
-        Command(["xacro ", xacro_file]),
+        Command(["xacro ", pkg_share, "/urdf/", model, ".urdf.xacro"]),
         value_type=str
     )
 
@@ -41,6 +41,9 @@ def generate_launch_description():
 
     return LaunchDescription([
         DeclareLaunchArgument("gui", default_value="true"),
+        DeclareLaunchArgument(
+            "model", default_value="rover", description="Robot model: rover | lunabotics"
+        ),
         robot_state_publisher,
         joint_state_publisher,
         rviz,
